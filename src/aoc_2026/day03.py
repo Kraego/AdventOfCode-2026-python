@@ -1,7 +1,6 @@
-from ast import Tuple
+
 from pathlib import Path
 from dataclasses import dataclass
-from readline import set_completer_delims
 
 """
    Count the number of squares in a given tree map.
@@ -23,6 +22,7 @@ class Coordinate:
     x: int
     y: int
 
+
 @dataclass(frozen=True)
 class Square:
     A: Coordinate
@@ -31,60 +31,67 @@ class Square:
     D: Coordinate
 
 
-def find_squares(tree_map : list[str], candidate : Coordinate) -> set[Square]:
+def find_squares(tree_map: list[str], candidate: Coordinate) -> set[Square]:
+
     row = tree_map[candidate.y]
     A = candidate
-    B = None
-    C = None
-    D = None
-    Cs = []
     squares = set()
 
-    for x, c in enumerate(row[candidate.x:]):
-        if x > 0 and c == "#":
-            B = Coordinate(x + candidate.x, candidate.y)
-            break
-            
-    if B == None:
-        return set()
+    # Find all possible B coordinates to the right of A
+    Bs = []
 
-    line_A_C = [x[candidate.x] for x in tree_map[candidate.y:]]
-    
-    # check all possible C's
-    for y in [y for y, c in enumerate(line_A_C) if c == "#"]:
-        Cs.append(Coordinate(candidate.x, candidate.y + y))
+    for x, c in enumerate(row[candidate.x + 1:], start=candidate.x + 1):
+        if c == "#":
+            Bs.append(Coordinate(x, candidate.y))
 
-    if len(Cs) == 0:
-        return set()
+    if not Bs:
+        return squares
 
-    for C in Cs:
-        line_C_D = [x for x in tree_map[C.y]]   
+    # Find all possible C coordinates below A
+    line_A_C = [
+        line[candidate.x]
+        for line in tree_map[candidate.y + 1:]
+    ]
 
-        if line_C_D[B.x] == "#":
-            D = Coordinate(B.x, C.y)
-        else:
-            continue
-        squares.add(Square(A,B,C,D))
+    Cs = []
+
+    for y, c in enumerate(line_A_C, start=candidate.y + 1):
+        if c == "#":
+            Cs.append(Coordinate(candidate.x, y))
+
+    # Check all possible B/C combinations
+    for B in Bs:
+        for C in Cs:
+
+            # A square must have equal width and height
+            if B.x - A.x != C.y - A.y:
+                continue
+
+            line_C_D = tree_map[C.y]
+
+            if line_C_D[B.x] == "#":
+                D = Coordinate(B.x, C.y)
+                squares.add(Square(A, B, C, D))
 
     return squares
 
 
-def square_count(tree_map : list[str]) -> int:
+
+def square_count(tree_map: list[str]) -> int:
     all_squares = set()
 
     for y, line in enumerate(tree_map):
-        # check all possible A's
-        for x in [x for x, c in enumerate(line) if c == "#"]:
-            squares = find_squares(tree_map, Coordinate(x,y))
-            if squares:
+
+        for x, c in enumerate(line):
+            if c == "#":
+                squares = find_squares(tree_map, Coordinate(x, y))
                 all_squares.update(squares)
 
     return len(all_squares)
-        
 
 
 def main():
-    forest = (Path(__file__).parent / "day03_data.txt").read_text().strip().split()
+    forest = (Path(__file__).parent / "day03_data.txt").read_text().strip().splitlines()
     count = square_count(forest)
     print(count)
 
