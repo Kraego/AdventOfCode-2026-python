@@ -32,60 +32,69 @@ class Square:
 
 
 def find_squares(tree_map: list[str], candidate: Coordinate) -> set[Square]:
-
-    row = tree_map[candidate.y]
     A = candidate
     squares = set()
 
-    # Find all possible B coordinates to the right of A
-    Bs = []
+    height = len(tree_map)
+    width = len(tree_map[0])
 
-    for x, c in enumerate(row[candidate.x + 1:], start=candidate.x + 1):
-        if c == "#":
-            Bs.append(Coordinate(x, candidate.y))
-
-    if not Bs:
-        return squares
-
-    # Find all possible C coordinates below A
-    line_A_C = [
-        line[candidate.x]
-        for line in tree_map[candidate.y + 1:]
+    # Find all possible B coordinates
+    Bs = [
+        Coordinate(x, y)
+        for y, row in enumerate(tree_map)
+        for x, char in enumerate(row)
+        if char == "#" and (x, y) != (A.x, A.y)
     ]
 
-    Cs = []
-
-    for y, c in enumerate(line_A_C, start=candidate.y + 1):
-        if c == "#":
-            Cs.append(Coordinate(candidate.x, y))
-
-    # Check all possible B/C combinations
+    # Check all possible B coordinates
     for B in Bs:
-        for C in Cs:
+        dx = B.x - A.x
+        dy = B.y - A.y
 
-            # A square must have equal width and height
-            if B.x - A.x != C.y - A.y:
+        # Rotate A -> B by 90 degrees in both directions
+        for sign in (-1, 1):
+            C = Coordinate(
+                A.x - sign * dy,
+                A.y + sign * dx
+            )
+
+            D = Coordinate(
+                B.x - sign * dy,
+                B.y + sign * dx
+            )
+
+            # Check boundaries
+            if not (
+                0 <= C.x < width
+                and 0 <= C.y < height
+                and 0 <= D.x < width
+                and 0 <= D.y < height
+            ):
                 continue
 
-            line_C_D = tree_map[C.y]
-
-            if line_C_D[B.x] == "#":
-                D = Coordinate(B.x, C.y)
+            # Check whether C and D are trees
+            if tree_map[C.y][C.x] == "#" and tree_map[D.y][D.x] == "#":
                 squares.add(Square(A, B, C, D))
 
     return squares
-
 
 
 def square_count(tree_map: list[str]) -> int:
     all_squares = set()
 
     for y, line in enumerate(tree_map):
-
-        for x, c in enumerate(line):
-            if c == "#":
+        for x, char in enumerate(line):
+            if char == "#":
                 squares = find_squares(tree_map, Coordinate(x, y))
-                all_squares.update(squares)
+
+                for square in squares:
+                    corners = frozenset({
+                        (square.A.x, square.A.y),
+                        (square.B.x, square.B.y),
+                        (square.C.x, square.C.y),
+                        (square.D.x, square.D.y),
+                    })
+                    all_squares.add(corners)
 
     return len(all_squares)
 
