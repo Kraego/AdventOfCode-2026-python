@@ -40,18 +40,18 @@ class ButtonOperation:
             else:
                 return 0
         elif self.operation == '':
-            return self.operator
+            return int(f"{display}{self.operator}")
 
 
 def main():
     buttons_text = (Path(__file__).parent / "day05_data.txt").read_text().strip().split(" ")
-    print(buttons_text)
+    print(f"Buttons: {buttons_text}\n")
 
     buttons = list()
 
     # read in buttons
     for button_text in buttons_text:
-        operand_matches = re.findall("(\d+)", button_text)
+        operand_matches = re.findall(r"(\d+)", button_text)
 
         if len(operand_matches) == 1:
             button_text = button_text.replace(operand_matches[0], "")
@@ -60,27 +60,29 @@ def main():
             from_nbr = operand_matches[0]
             to_nbr = operand_matches[1]
             button_text = button_text.replace(from_nbr, "").replace(to_nbr, "")
+            buttons.append(ButtonOperation(operand_matches[0], button_text[1:-1], operand_matches[1]))
 
         else:
             buttons.append(ButtonOperation(None, button_text[1:-1]))
 
+    all_displayed = set()
     displayed = 0
-    sum = 0
 
     for presses in range(1,4):
-        button_combos = itertools.permutations(buttons, presses)
+        button_combos = itertools.product(buttons, repeat=presses)
         button_combos = [x for x in button_combos if x[0].operation == ''] # start with number
 
         for button_combo in button_combos:
+            displayed = 0
+
             for button in button_combo:
-                print(button)
+                print(f"{displayed}: {button} ")
                 displayed = button.apply(displayed)
-                print(f" ={displayed}")
-            
-            sum += displayed
+            print(f" = {displayed}")
+            all_displayed.add(displayed)
             print('\n')
 
-    print(sum)
+    print(sum(all_displayed))
 
 
 
