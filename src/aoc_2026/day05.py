@@ -30,7 +30,7 @@ class ButtonOperation:
         elif self.operation == "/":
             return int(display / self.operator)
         elif self.operation == "->":
-            return  int(str(display).replace(self.operator, self.operator2))
+            return  int(str(display).replace(str(self.operator), str(self.operator2)))
         elif self.operation == "oct":
             return int(oct(display)[2:])
         elif self.operation == "bksp":
@@ -40,8 +40,7 @@ class ButtonOperation:
             else:
                 return 0
         elif self.operation == '':
-            return int(f"{display}{self.operator}")
-
+            return int(f"{display if display != 0 else ''}{self.operator}")
 
 def main():
     buttons_text = (Path(__file__).parent / "day05_data.txt").read_text().strip().split(" ")
@@ -65,12 +64,11 @@ def main():
         else:
             buttons.append(ButtonOperation(None, button_text[1:-1]))
 
-    all_displayed = set()
+    all_displayed = {0}
     displayed = 0
 
     for presses in range(1,4):
         button_combos = itertools.product(buttons, repeat=presses)
-        button_combos = [x for x in button_combos if x[0].operation == ''] # start with number
 
         for button_combo in button_combos:
             displayed = 0
@@ -80,9 +78,8 @@ def main():
                 displayed = button.apply(displayed)
             print(f" = {displayed}")
             all_displayed.add(displayed)
-            print('\n')
 
-    print(sum(all_displayed))
+    print(f"{sum(all_displayed)}\n")
 
 
 
