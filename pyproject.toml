@@ -13,6 +13,7 @@ day3 = "aoc_2026.day03:main"
 day4 = "aoc_2026.day04:main"
 day5 = "aoc_2026.day05:main"
 day5_2 = "aoc_2026.day05_part2:main"
+day6 = "aoc_2026.day06:main"
 
 
 [build-system]

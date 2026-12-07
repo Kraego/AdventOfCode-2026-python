@@ -86,6 +86,5 @@ def main():
     print(f"{sum(all_displayed)}\n")
 
 
-
 if __name__ == "__main__":
     main()
