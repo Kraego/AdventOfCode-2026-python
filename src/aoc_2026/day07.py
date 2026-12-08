@@ -87,5 +87,6 @@ def main():
     location = find_shovel(instructions, start)
     print(location.coord)
 
+
 if __name__ == "__main__":
     main()
